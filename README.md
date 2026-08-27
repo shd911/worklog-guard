@@ -1,21 +1,36 @@
 # worklog-guard
 
-A Claude Code plugin that writes **every reply into a file in your repo** and **reads the last
-few back when a new session starts** — plus a small idle watch that tells you when work stopped
-moving.
+**A verbatim, git-committed worklog for Claude Code, plus an idle watch that counts only named
+commits as work.**
+
+Not a memory system. Nothing is summarised, embedded or sent anywhere: turns are stored word for
+word in *your* repository, trimmed only by length and always with a visible marker.
 
 *Русская версия — ниже.*
 
 ---
 
-## The problem it solves
+## Honest comparison first
 
-A session dies — the process crashes, the machine sleeps, the database it was talking to goes
-down. The transcript is still on disk, but nothing reads it at startup, so the next session
-begins from zero: it re-asks what was already answered and re-derives what was already measured.
+Claude Code already has continuity features, and two thirds of what this plugin does overlaps
+with them. Here is what does not:
 
-This plugin came out of one such day: a Postgres shutdown took a session with it, and the next
-one spent an hour reconstructing a plan that had been written four hours earlier.
+| | Auto Memory (built in) | claude-mem / mem0 / similar | worklog-guard |
+|---|---|---|---|
+| what is stored | model-written notes | compressed summaries, embeddings | **the turns themselves, verbatim** |
+| who interprets | the model | the model + an API call | **nobody** |
+| where it lives | `~/.claude`, loaded whole at start | `~/.claude`, SQLite, vector DB, cloud | **your repo, committed, diffable, reviewable** |
+| survives `~/.claude` wipe / new machine | no | no | **yes — it is in git** |
+| external deps | none | API key, DB, sometimes network | **git + python3** |
+| idle detection | none | none | **yes: hours since a *named* commit** |
+
+**`--resume` and `--continue` do restore a transcript** — if you remember to use them, on the
+same machine, for that one session. This plugin is for the other cases: a fresh session, a
+different machine, a colleague reading what happened, or an audit six months later asking what
+exactly was said and when.
+
+**Use Auto Memory** if you want the model to remember conclusions. **Use this** if you want an
+unedited record of what was actually said, living where your code lives.
 
 ## What it does
 
@@ -98,14 +113,26 @@ MIT
 сессии несколько последних ходов подаются обратно в контекст. Плюс сторож простоя — одна строка
 о том, сколько времени работа не двигалась.
 
-## Зачем
+## Чем это НЕ является
 
-Сессия падает вместе с процессом, машиной или базой. Транскрипт остаётся на диске, но при старте
-его никто не читает — и следующая сессия начинает с нуля: переспрашивает уже отвеченное и
-переизмеряет уже измеренное.
+Не система памяти. Ничего не пересказывается, не сжимается и никуда не отправляется — ходы лежат
+дословно в **вашем** репозитории, обрезанные только по длине и всегда с видимой пометкой.
 
-Плагин вырос ровно из такого дня: Postgres ушёл и утащил сессию, а следующая час восстанавливала
-план, написанный четырьмя часами раньше.
+`--resume` и `--continue` действительно поднимают транскрипт — если вы о них вспомнили, на той же
+машине, для той самой сессии. Плагин — про остальные случаи: новая сессия, другая машина, коллега,
+читающий что происходило, и аудит через полгода с вопросом «что именно и когда было сказано».
+
+Auto Memory нужна, чтобы модель помнила ВЫВОДЫ. Этот плагин — чтобы существовала неотредактированная
+запись того, что было сказано, и лежала там же, где код.
+
+| | Auto Memory | claude-mem / mem0 | worklog-guard |
+|---|---|---|---|
+| что хранится | заметки модели | сжатые выжимки, эмбеддинги | **сами ходы, дословно** |
+| кто интерпретирует | модель | модель + вызов API | **никто** |
+| где живёт | `~/.claude` | `~/.claude`, SQLite, вектор, облако | **ваш репозиторий: коммит, дифф, ревью** |
+| переживает чистку `~/.claude` | нет | нет | **да, это git** |
+| зависимости | нет | ключ API, БД, иногда сеть | **git + python3** |
+| простой | не видит | не видит | **часы без ИМЕНОВАННОГО коммита** |
 
 ## Что делает
 

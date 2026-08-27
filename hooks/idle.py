@@ -39,7 +39,8 @@ ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 CONFIG_PATH = os.path.join(ROOT, ".claude", "worklog.json")
 DEFAULTS = {"idle_threshold_hours": 2.0, "dir": "docs/worklog", "lang": "en",
             "task_source": "", "work_processes": [],
-            "ignore_commit_patterns": ["auto snapshot", "worklog ", "Merge "]}
+            "ignore_commit_patterns": ["auto snapshot", "worklog ", "Merge "],
+            "max_commits_scanned": 500}
 
 
 def cfg():
@@ -59,7 +60,12 @@ def ru(c):
 def named_commits(c, days=3):
     """[(unix_time, subject)] of commits that are actual work. Empty list ≠ 'no idling'."""
     try:
+        # `-n` bounds the walk: UserPromptSubmit blocks the prompt and its output is DISCARDED
+        # on timeout, so a slow hook is worse than a blind one. Measured on a 5350-commit repo
+        # with 624 commits in the window: 0.04s. The cap only matters on monorepos, and there it
+        # matters a lot.
         r = subprocess.run(["git", "-C", ROOT, "log", f"--since={days} days ago",
+                            f"-n{int(c.get('max_commits_scanned') or 500)}",
                             "--pretty=%ct%x09%s"], capture_output=True, text=True, timeout=20)
         if r.returncode != 0:
             return None

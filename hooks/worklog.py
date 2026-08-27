@@ -179,6 +179,21 @@ def record():
 def serve():
     c = cfg()
     w = words(c)
+    # ── RESUME REPLAYS OLD HOOK OUTPUT, AND THAT MUST BE SAID OUT LOUD ────────────────────
+    # On `--continue` / `--resume` Claude Code replays the SAVED text of mid-session hooks
+    # instead of re-running them. Every timestamp and SHA in that replayed text is stale by
+    # exactly the length of the pause — and stale numbers that look fresh are worse than no
+    # numbers. The worklog tail itself is re-read here and is correct; the warning is about the
+    # idle line, which is not.
+    source = ""
+    try:
+        if not sys.stdin.isatty():
+            source = (json.loads(sys.stdin.read() or "{}") or {}).get("source", "")
+    except Exception:                                             # noqa: BLE001
+        source = ""
+    if source == "resume":
+        print("[worklog] resumed session: idle/time lines from replayed mid-session hooks are "
+              "STALE — re-check the clock before quoting it")
     folder = os.path.join(ROOT, c["dir"])
     if not os.path.isdir(folder):
         print(w["no_worklog"].format(d=c["dir"]))
