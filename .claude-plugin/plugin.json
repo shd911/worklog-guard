@@ -1,0 +1,11 @@
+{
+  "name": "worklog-guard",
+  "description": "Session worklog + idle watchdog: every reply is written to a file in your repo and read back at session start, so a crashed session does not lose the thread of work.",
+  "version": "0.1.0",
+  "author": {
+    "name": "shd911",
+    "url": "https://github.com/shd911"
+  },
+  "keywords": ["worklog", "journal", "idle", "watchdog", "hooks", "continuity"],
+  "license": "MIT"
+}

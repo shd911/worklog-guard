@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/worklog.py\" --serve",
+            "timeout": 20 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/worklog.py\" --record",
+            "timeout": 45 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/idle.py\"",
+            "timeout": 25 }
+        ]
+      }
+    ]
+  }
+}

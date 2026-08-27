@@ -1,0 +1,11 @@
+{
+  "name": "shd911-tools",
+  "owner": { "name": "shd911", "url": "https://github.com/shd911" },
+  "plugins": [
+    {
+      "name": "worklog-guard",
+      "source": "./",
+      "description": "Session worklog + idle watchdog for Claude Code."
+    }
+  ]
+}
